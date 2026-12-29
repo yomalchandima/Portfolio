@@ -1,0 +1,31 @@
+{
+  "name": "yomal-peiris-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Personal developer portfolio website for Yomal Peiris (React, Vite, Tailwind CSS, Express, MongoDB)",
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently -n CLIENT,SERVER -c green,cyan \"npm run dev:client\" \"npm run dev:server\"",
+    "dev:client": "npm --prefix client run dev",
+    "dev:server": "node --watch server/server.js",
+    "start": "node server/server.js",
+    "build": "npm --prefix client run build",
+    "preview": "npm --prefix client run preview",
+    "lint": "npm --prefix client run lint",
+    "install:all": "npm install && npm --prefix client install",
+    "vercel-build": "npm --prefix client install && npm --prefix client run build"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "helmet": "^8.0.0",
+    "mongoose": "^8.9.5"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

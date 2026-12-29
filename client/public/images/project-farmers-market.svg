@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 380" fill="none">
+  <rect width="640" height="380" fill="#FAFAF8"/>
+  <!-- Top Navbar -->
+  <rect width="640" height="56" fill="#FFFFFF"/>
+  <line x1="0" y1="56" x2="640" y2="56" stroke="#E5E7E2"/>
+  <rect x="32" y="18" width="20" height="20" rx="5" fill="#2E8540"/>
+  <path d="M38 28h8M42 24v8" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+  <text x="60" y="33" fill="#182218" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="700">Farmers Market</text>
+  <rect x="290" y="24" width="34" height="8" rx="4" fill="#E3E7E0"/>
+  <rect x="338" y="24" width="44" height="8" rx="4" fill="#E3E7E0"/>
+  <rect x="396" y="24" width="38" height="8" rx="4" fill="#E3E7E0"/>
+  <rect x="522" y="16" width="86" height="26" rx="13" fill="#2E8540"/>
+  <text x="541" y="33" fill="#FFFFFF" font-family="Inter, system-ui, sans-serif" font-size="10" font-weight="600">Marketplace</text>
+
+  <!-- Hero Left -->
+  <text x="36" y="114" fill="#172017" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="700">Connect Farmers,</text>
+  <text x="36" y="142" fill="#172017" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="700">Buyers &amp; Transporters</text>
+  <text x="36" y="170" fill="#636E63" font-family="Inter, system-ui, sans-serif" font-size="12">Direct agricultural trade and logistics coordination</text>
+  <text x="36" y="187" fill="#636E63" font-family="Inter, system-ui, sans-serif" font-size="12">with real-time produce listings and route matching.</text>
+
+  <rect x="36" y="212" width="112" height="32" rx="7" fill="#2E8540"/>
+  <text x="55" y="232" fill="#FFFFFF" font-family="Inter, system-ui, sans-serif" font-size="11" font-weight="600">Browse Crops</text>
+  <rect x="158" y="212" width="106" height="32" rx="7" fill="#FFFFFF" stroke="#D5DDD2"/>
+  <text x="177" y="232" fill="#253025" font-family="Inter, system-ui, sans-serif" font-size="11" font-weight="500">Find Transport</text>
+
+  <!-- Right Feature Panel -->
+  <rect x="348" y="84" width="256" height="172" rx="12" fill="#EAF3EA" stroke="#D1E4D1"/>
+  <!-- Stylized Rolling Farm Landscape Vector -->
+  <circle cx="556" cy="122" r="18" fill="#DCECD8"/>
+  <path d="M348 208 C400 184, 456 188, 504 204 C544 217, 578 196, 604 198 L604 244 C604 250, 599 256, 592 256 L360 256 C353 256, 348 250, 348 244 Z" fill="#84BE82"/>
+  <path d="M348 226 C418 208, 492 214, 604 222 L604 244 C604 250, 599 256, 592 256 L360 256 C353 256, 348 250, 348 244 Z" fill="#4C9B56"/>
+  <rect x="366" y="102" width="114" height="44" rx="8" fill="#FFFFFF" stroke="#D4E5D4"/>
+  <text x="378" y="120" fill="#2E8540" font-family="Inter, system-ui, sans-serif" font-size="10" font-weight="700">ACTIVE LISTINGS</text>
+  <text x="378" y="136" fill="#182218" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="700">140+ Verified Farms</text>
+
+  <!-- Bottom Metrics Cards -->
+  <rect x="36" y="276" width="178" height="74" rx="8" fill="#FFFFFF" stroke="#E4E7E0"/>
+  <text x="52" y="302" fill="#6E786E" font-family="Inter, system-ui, sans-serif" font-size="10" font-weight="600">PRODUCE ORDERS</text>
+  <text x="52" y="328" fill="#182218" font-family="Inter, system-ui, sans-serif" font-size="16" font-weight="700">Direct Farm Pricing</text>
+
+  <rect x="230" y="276" width="178" height="74" rx="8" fill="#FFFFFF" stroke="#E4E7E0"/>
+  <text x="246" y="302" fill="#6E786E" font-family="Inter, system-ui, sans-serif" font-size="10" font-weight="600">LOGISTICS</text>
+  <text x="246" y="328" fill="#182218" font-family="Inter, system-ui, sans-serif" font-size="16" font-weight="700">Route Scheduling</text>
+
+  <rect x="424" y="276" width="180" height="74" rx="8" fill="#FFFFFF" stroke="#E4E7E0"/>
+  <text x="440" y="302" fill="#6E786E" font-family="Inter, system-ui, sans-serif" font-size="10" font-weight="600">SETTLEMENT</text>
+  <text x="440" y="328" fill="#182218" font-family="Inter, system-ui, sans-serif" font-size="16" font-weight="700">Order Tracking</text>
+</svg>
