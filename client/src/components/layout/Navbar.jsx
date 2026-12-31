@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { Download, Menu, X } from 'lucide-react';
-import { navigationLinks, profileData } from '../../data/portfolioData';
+import { navigationLinks } from '../../data/portfolioData';
+import { usePortfolio } from '../../hooks/usePortfolio';
 import { scrollToSection } from '../../utils/scrollToSection';
 import ThemeToggle from '../common/ThemeToggle';
 import Button from '../common/Button';
 
 export default function Navbar({ activeSection, onSelectSection }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { profile } = usePortfolio();
 
   const handleNavClick = (event, sectionId) => {
     event.preventDefault();
@@ -17,6 +19,8 @@ export default function Navbar({ activeSection, onSelectSection }) {
     setMobileMenuOpen(false);
   };
 
+  const isLocalPdf = profile.resumeUrl?.startsWith('/');
+
   return (
     <header className="sticky top-0 z-40 w-full border-b border-border bg-background transition-colors duration-180">
       <div className="container-page flex h-16 sm:h-[72px] items-center justify-between">
@@ -25,9 +29,9 @@ export default function Navbar({ activeSection, onSelectSection }) {
           href="#home"
           onClick={(event) => handleNavClick(event, 'home')}
           className="font-heading text-2xl font-bold tracking-tight text-primary"
-          aria-label="Yomal Peiris — Home"
+          aria-label={`${profile.name} — Home`}
         >
-          {profileData.logoText}
+          {profile.logoText}
           <span className="text-accent">.</span>
         </a>
 
@@ -67,8 +71,10 @@ export default function Navbar({ activeSection, onSelectSection }) {
           <ThemeToggle />
           <Button
             as="a"
-            href={profileData.resumeUrl}
-            download="Yomal_Peiris_Resume.pdf"
+            href={profile.resumeUrl}
+            download={isLocalPdf ? 'Yomal_Peiris_Resume.pdf' : undefined}
+            target={isLocalPdf ? undefined : '_blank'}
+            rel={isLocalPdf ? undefined : 'noopener noreferrer'}
             variant="primary"
             size="sm"
             className="px-4 py-2 text-xs sm:text-sm"
@@ -135,8 +141,10 @@ export default function Navbar({ activeSection, onSelectSection }) {
             <div className="mt-4 pt-2">
               <Button
                 as="a"
-                href={profileData.resumeUrl}
-                download="Yomal_Peiris_Resume.pdf"
+                href={profile.resumeUrl}
+                download={isLocalPdf ? 'Yomal_Peiris_Resume.pdf' : undefined}
+                target={isLocalPdf ? undefined : '_blank'}
+                rel={isLocalPdf ? undefined : 'noopener noreferrer'}
                 variant="primary"
                 size="md"
                 className="w-full"

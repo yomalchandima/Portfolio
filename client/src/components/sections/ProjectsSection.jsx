@@ -1,13 +1,12 @@
 import { useState } from 'react';
-import { ArrowUpRight } from 'lucide-react';
-import { projectsData } from '../../data/portfolioData';
+import { usePortfolio } from '../../hooks/usePortfolio';
 import SectionHeader from '../common/SectionHeader';
-import Button from '../common/Button';
 import ProjectCard from '../common/ProjectCard';
 import ProjectDetailModal from '../common/ProjectDetailModal';
 
 export default function ProjectsSection() {
   const [selectedProject, setSelectedProject] = useState(null);
+  const { projectsSection, isLoading, hasLoadedFromApi } = usePortfolio();
 
   return (
     <section
@@ -18,42 +17,36 @@ export default function ProjectsSection() {
       <div className="container-page">
         <div className="grid grid-cols-1 gap-10 xl:grid-cols-12 xl:gap-8">
           {/* Section Header Column */}
-          <div className="xl:col-span-3 flex flex-col items-start justify-between">
-            <div>
-              <SectionHeader
-                number={projectsData.number}
-                eyebrow={projectsData.eyebrow}
-                heading={projectsData.heading}
-                description={projectsData.description}
-              />
-
-              <div className="mt-6">
-                <Button
-                  as="a"
-                  href={projectsData.githubProfileUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  variant="secondary"
-                  size="md"
-                >
-                  <span>View All Projects</span>
-                  <ArrowUpRight className="h-4 w-4" />
-                </Button>
-              </div>
-            </div>
+          <div className="xl:col-span-3">
+            <SectionHeader
+              number={projectsSection.number}
+              eyebrow={projectsSection.eyebrow}
+              heading={projectsSection.heading}
+              description={projectsSection.description}
+            />
           </div>
 
           {/* Project Showcase Cards */}
           <div className="xl:col-span-9">
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 2xl:grid-cols-4">
-              {projectsData.items.map((project) => (
-                <ProjectCard
-                  key={project.id}
-                  project={project}
-                  onSelectProject={setSelectedProject}
-                />
-              ))}
-            </div>
+            {isLoading && !hasLoadedFromApi && projectsSection.items.length === 0 ? (
+              <div className="rounded-xl border border-border bg-surface p-8 text-center text-sm text-secondary">
+                Loading projects...
+              </div>
+            ) : projectsSection.items.length === 0 ? (
+              <div className="rounded-xl border border-border bg-surface p-8 text-center text-sm text-secondary">
+                No projects are currently published. Check back soon.
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 2xl:grid-cols-4">
+                {projectsSection.items.map((project) => (
+                  <ProjectCard
+                    key={project.id || project.slug}
+                    project={project}
+                    onSelectProject={setSelectedProject}
+                  />
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </div>

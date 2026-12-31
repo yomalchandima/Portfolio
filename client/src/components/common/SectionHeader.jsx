@@ -21,7 +21,7 @@ export default function SectionHeader({
       </h2>
 
       {description && (
-        <p className="mt-4 text-sm sm:text-[15px] leading-relaxed text-secondary">
+        <p className="mt-4 text-justify text-sm sm:text-[15px] leading-relaxed text-secondary">
           {description}
         </p>
       )}

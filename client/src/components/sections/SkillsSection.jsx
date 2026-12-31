@@ -1,5 +1,5 @@
 import { Code2, Database, Monitor, Server, Wrench } from 'lucide-react';
-import { skillsData } from '../../data/portfolioData';
+import { usePortfolio } from '../../hooks/usePortfolio';
 import SectionHeader from '../common/SectionHeader';
 import TechIcon from '../common/TechIcon';
 
@@ -12,6 +12,8 @@ const CATEGORY_ICONS = {
 };
 
 export default function SkillsSection() {
+  const { skillsSection } = usePortfolio();
+
   return (
     <section
       id="skills"
@@ -23,17 +25,17 @@ export default function SkillsSection() {
           {/* Left Header */}
           <div className="xl:col-span-3">
             <SectionHeader
-              number={skillsData.number}
-              eyebrow={skillsData.eyebrow}
-              heading={skillsData.heading}
-              description={skillsData.description}
+              number={skillsSection.number}
+              eyebrow={skillsSection.eyebrow}
+              heading={skillsSection.heading}
+              description={skillsSection.description}
             />
           </div>
 
           {/* Right Category Cards */}
           <div className="xl:col-span-9">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
-              {skillsData.categories.map((category) => {
+              {skillsSection.categories.map((category) => {
                 const IconComponent = CATEGORY_ICONS[category.icon] || Code2;
                 return (
                   <div
@@ -50,25 +52,38 @@ export default function SkillsSection() {
                       </h3>
                     </div>
 
-                    <ul
-                      className="mt-5 flex flex-wrap items-center gap-3"
-                      aria-label={`${category.title} technologies`}
-                    >
-                      {category.skills.map((skill) => (
-                        <li
-                          key={skill.id}
-                          title={skill.name}
-                          className="group flex flex-col items-center gap-1.5"
-                        >
-                          <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-border/70 bg-background p-1.5 transition-colors group-hover:border-border-strong">
-                            <TechIcon id={skill.id} className="h-6 w-6" />
-                          </div>
-                          <span className="text-[11px] font-medium text-secondary group-hover:text-primary transition-colors">
-                            {skill.name}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
+                    {category.skills.length === 0 ? (
+                      <p className="mt-5 text-xs text-secondary">
+                        No skills listed yet.
+                      </p>
+                    ) : (
+                      <ul
+                        className="mt-5 flex flex-wrap items-center gap-3"
+                        aria-label={`${category.title} technologies`}
+                      >
+                        {category.skills.map((skill) => (
+                          <li
+                            key={skill.id || skill.name}
+                            title={
+                              skill.proficiency
+                                ? `${skill.name} (${skill.proficiency})`
+                                : skill.name
+                            }
+                            className="group flex flex-col items-center gap-1.5"
+                          >
+                            <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-border/70 bg-background p-1.5 transition-colors group-hover:border-border-strong">
+                              <TechIcon
+                                id={skill.iconId || skill.id}
+                                className="h-6 w-6"
+                              />
+                            </div>
+                            <span className="text-[11px] font-medium text-secondary group-hover:text-primary transition-colors">
+                              {skill.name}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                   </div>
                 );
               })}

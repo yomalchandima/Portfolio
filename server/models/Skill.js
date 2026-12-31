@@ -1,5 +1,13 @@
 import mongoose from 'mongoose';
 
+export const SKILL_CATEGORIES = [
+  'languages',
+  'frontend',
+  'backend',
+  'databases',
+  'tools',
+];
+
 const skillSchema = new mongoose.Schema(
   {
     name: {
@@ -10,14 +18,24 @@ const skillSchema = new mongoose.Schema(
     },
     iconId: {
       type: String,
-      required: true,
+      required: [true, 'Skill icon identifier is required'],
       lowercase: true,
       trim: true,
+      maxlength: 40,
     },
     category: {
       type: String,
-      required: true,
-      enum: ['languages', 'frontend', 'backend', 'databases', 'tools'],
+      required: [true, 'Skill category is required'],
+      enum: {
+        values: SKILL_CATEGORIES,
+        message: 'Category must be one of: languages, frontend, backend, databases, tools',
+      },
+    },
+    proficiency: {
+      type: String,
+      default: '',
+      trim: true,
+      maxlength: 40,
     },
     order: {
       type: Number,
@@ -28,8 +46,20 @@ const skillSchema = new mongoose.Schema(
       default: true,
     },
   },
-  { timestamps: true }
+  {
+    timestamps: true,
+    toJSON: {
+      transform(_doc, ret) {
+        ret.id = String(ret._id);
+        delete ret.__v;
+        return ret;
+      },
+    },
+  }
 );
+
+skillSchema.index({ category: 1, order: 1, name: 1 });
+skillSchema.index({ category: 1, name: 1 }, { unique: true });
 
 export const Skill =
   mongoose.models.Skill || mongoose.model('Skill', skillSchema);
