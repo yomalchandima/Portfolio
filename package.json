@@ -16,7 +16,7 @@
     "seed:dev": "node server/scripts/seedDevData.js",
     "test:backend": "node server/scripts/verifyPhase2.js",
     "install:all": "npm install && npm --prefix client install",
-    "vercel-build": "npm --prefix client install && npm --prefix client run build"
+    "vercel-build": "npm --prefix client install --include=dev && npm --prefix client run build"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
