@@ -1,15 +1,47 @@
-import { ArrowUp, Github, Linkedin, Mail } from 'lucide-react';
-import { contactData, navigationLinks, profileData } from '../../data/portfolioData';
+import {
+  ArrowUp,
+  ExternalLink,
+  Github,
+  Instagram,
+  Linkedin,
+  Mail,
+} from 'lucide-react';
+import { navigationLinks } from '../../data/portfolioData';
+import { usePortfolio } from '../../hooks/usePortfolio';
 import { scrollToSection } from '../../utils/scrollToSection';
 
 const ICON_MAP = {
   mail: Mail,
   github: Github,
   linkedin: Linkedin,
+  instagram: Instagram,
+  link: ExternalLink,
 };
+
+function resolveChannelIcon(channel) {
+  if (channel.icon && channel.icon !== 'link' && ICON_MAP[channel.icon]) {
+    return ICON_MAP[channel.icon];
+  }
+  const href = (channel.href || '').toLowerCase();
+  const label = (channel.label || '').toLowerCase();
+  if (href.includes('instagram.com') || label.includes('insta')) {
+    return Instagram;
+  }
+  if (href.includes('github.com') || label.includes('github')) {
+    return Github;
+  }
+  if (href.includes('linkedin.com') || label.includes('linkedin')) {
+    return Linkedin;
+  }
+  if (href.startsWith('mailto:') || label.includes('email')) {
+    return Mail;
+  }
+  return ICON_MAP[channel.icon] || ExternalLink;
+}
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
+  const { profile, contact } = usePortfolio();
 
   const handleAnchorClick = (event, id) => {
     event.preventDefault();
@@ -28,18 +60,18 @@ export default function Footer() {
                 onClick={(event) => handleAnchorClick(event, 'home')}
                 className="font-heading text-xl font-bold tracking-tight text-primary"
               >
-                {profileData.logoText}
+                {profile.logoText}
                 <span className="text-accent">.</span>
               </a>
               <span className="text-border-strong" aria-hidden="true">
                 |
               </span>
               <span className="text-xs text-secondary">
-                Software Developer &amp; CS Undergraduate
+                {profile.title?.replace(/\.$/, '')}
               </span>
             </div>
             <p className="text-xs text-secondary">
-              &copy; {currentYear} {profileData.name}. All rights reserved.
+              &copy; {currentYear} {profile.name}. All rights reserved.
             </p>
           </div>
 
@@ -62,8 +94,8 @@ export default function Footer() {
 
           {/* Social Icons & Back to Top */}
           <div className="flex items-center gap-3">
-            {contactData.channels.map((channel) => {
-              const IconComponent = ICON_MAP[channel.icon] || Mail;
+            {contact.channels.map((channel) => {
+              const IconComponent = resolveChannelIcon(channel);
               return (
                 <a
                   key={channel.id}

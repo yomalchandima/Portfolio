@@ -1,23 +1,30 @@
+import { useEffect } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 
 /**
- * Guards private /admin routes.
- * Redirects unauthenticated requests to /admin/login without exposing dashboard views.
+ * Guards private /admin routes by verifying the server-side HTTP-only session cookie.
  */
 export default function ProtectedRoute() {
-  const { isAuthenticated, isLoading, isDevLayoutPreview } = useAuth();
+  const { isAuthenticated, isLoading, hasCheckedSession, verifySession } =
+    useAuth();
   const location = useLocation();
 
-  if (isLoading) {
+  useEffect(() => {
+    if (!hasCheckedSession) {
+      verifySession();
+    }
+  }, [hasCheckedSession, verifySession]);
+
+  if (!hasCheckedSession || isLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background text-secondary text-sm">
-        Verifying session...
+        Verifying administrator session...
       </div>
     );
   }
 
-  if (!isAuthenticated && !isDevLayoutPreview) {
+  if (!isAuthenticated) {
     return (
       <Navigate
         to="/admin/login"

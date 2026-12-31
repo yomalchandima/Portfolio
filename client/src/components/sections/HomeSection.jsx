@@ -5,7 +5,7 @@ import {
   Layers,
   MapPin,
 } from 'lucide-react';
-import { profileData } from '../../data/portfolioData';
+import { usePortfolio } from '../../hooks/usePortfolio';
 import { scrollToSection } from '../../utils/scrollToSection';
 import Button from '../common/Button';
 import CodeProfileCard from '../common/CodeProfileCard';
@@ -18,6 +18,8 @@ const FACT_ICONS = {
 };
 
 export default function HomeSection() {
+  const { profile } = usePortfolio();
+
   const handleJump = (event, targetId) => {
     event.preventDefault();
     scrollToSection(targetId);
@@ -33,32 +35,34 @@ export default function HomeSection() {
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-8 xl:gap-10">
           {/* Column 1: Hero Introduction */}
           <div className="lg:col-span-6 xl:col-span-4">
-            <div className="mb-4 inline-flex items-center gap-2.5">
-              <span
-                className="h-2.5 w-2.5 rounded-full bg-accent"
-                aria-hidden="true"
-              />
-              <span className="text-xs font-semibold uppercase tracking-[0.14em] text-secondary">
-                {profileData.availability}
-              </span>
-            </div>
+            {profile.availability && (
+              <div className="mb-4 inline-flex items-center gap-2.5">
+                <span
+                  className="h-2.5 w-2.5 rounded-full bg-accent"
+                  aria-hidden="true"
+                />
+                <span className="text-xs font-semibold uppercase tracking-[0.14em] text-secondary">
+                  {profile.availability}
+                </span>
+              </div>
+            )}
 
             <h1
               id="hero-heading"
               className="font-heading text-4xl sm:text-5xl xl:text-[50px] font-bold tracking-tight text-primary leading-[1.08]"
             >
-              {profileData.greeting}
+              {profile.greeting}
               <br />
-              {profileData.name}
+              {profile.name}
               <span className="text-accent">.</span>
             </h1>
 
             <p className="mt-3 font-heading text-lg sm:text-xl font-medium text-secondary">
-              {profileData.title}
+              {profile.title}
             </p>
 
-            <p className="mt-4 max-w-md text-sm sm:text-[15px] leading-relaxed text-secondary">
-              {profileData.intro}
+            <p className="mt-4 max-w-md whitespace-pre-line text-justify text-sm sm:text-[15px] leading-relaxed text-secondary">
+              {profile.intro}
             </p>
 
             <div className="mt-7 flex flex-wrap items-center gap-3.5">
@@ -87,21 +91,21 @@ export default function HomeSection() {
 
           {/* Column 2: Code-Editor Profile Panel */}
           <div className="lg:col-span-6 xl:col-span-5">
-            <CodeProfileCard codeProfile={profileData.codeProfile} />
+            <CodeProfileCard codeProfile={profile.codeProfile} />
           </div>
 
-          {/* Column 3: Quick Metadata Facts
-              - Stacked vertical column on xl (>=1280px) matching the 3-column overview reference
-              - Clean 2-col / 4-col bar below hero on tablet & standard laptop (<1280px) */}
+          {/* Column 3: Quick Metadata Facts */}
           <div className="lg:col-span-12 xl:col-span-3">
             <dl className="grid grid-cols-1 divide-y divide-border border-t border-border pt-2 sm:grid-cols-2 sm:divide-y-0 sm:gap-6 sm:pt-6 lg:grid-cols-4 xl:grid-cols-1 xl:gap-0 xl:divide-y xl:border-t-0 xl:pt-0">
-              {profileData.quickFacts.map((fact, idx) => {
+              {profile.quickFacts.map((fact, idx) => {
                 const IconComponent = FACT_ICONS[fact.icon] || Layers;
                 return (
                   <div
-                    key={fact.id}
+                    key={fact.id || idx}
                     className={`flex items-center gap-3.5 py-3.5 sm:py-1 xl:py-3.5 ${
-                      idx > 0 ? 'lg:border-l lg:border-border lg:pl-6 xl:border-l-0 xl:pl-0' : ''
+                      idx > 0
+                        ? 'lg:border-l lg:border-border lg:pl-6 xl:border-l-0 xl:pl-0'
+                        : ''
                     }`}
                   >
                     <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-primary">

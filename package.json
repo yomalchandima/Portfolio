@@ -12,14 +12,20 @@
     "build": "npm --prefix client run build",
     "preview": "npm --prefix client run preview",
     "lint": "npm --prefix client run lint",
+    "seed:admin": "node server/scripts/initAdmin.js",
+    "seed:dev": "node server/scripts/seedDevData.js",
+    "test:backend": "node server/scripts/verifyPhase2.js",
     "install:all": "npm install && npm --prefix client install",
     "vercel-build": "npm --prefix client install && npm --prefix client run build"
   },
   "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
     "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.2",
     "mongoose": "^8.9.5"
   },
   "devDependencies": {

@@ -1,6 +1,16 @@
 import { useState } from 'react';
-import { ArrowUpRight, CheckCircle2, Github, Linkedin, Mail } from 'lucide-react';
-import { contactData } from '../../data/portfolioData';
+import {
+  AlertCircle,
+  ArrowUpRight,
+  CheckCircle2,
+  ExternalLink,
+  Github,
+  Instagram,
+  Linkedin,
+  Mail,
+} from 'lucide-react';
+import { usePortfolio } from '../../hooks/usePortfolio';
+import { submitContactMessageApi } from '../../services/api';
 import SectionHeader from '../common/SectionHeader';
 import Button from '../common/Button';
 
@@ -8,17 +18,43 @@ const CHANNEL_ICONS = {
   mail: Mail,
   github: Github,
   linkedin: Linkedin,
+  instagram: Instagram,
+  link: ExternalLink,
 };
+
+function resolveChannelIcon(channel) {
+  if (channel.icon && channel.icon !== 'link' && CHANNEL_ICONS[channel.icon]) {
+    return CHANNEL_ICONS[channel.icon];
+  }
+  const href = (channel.href || '').toLowerCase();
+  const label = (channel.label || '').toLowerCase();
+  if (href.includes('instagram.com') || label.includes('insta')) {
+    return Instagram;
+  }
+  if (href.includes('github.com') || label.includes('github')) {
+    return Github;
+  }
+  if (href.includes('linkedin.com') || label.includes('linkedin')) {
+    return Linkedin;
+  }
+  if (href.startsWith('mailto:') || label.includes('email')) {
+    return Mail;
+  }
+  return CHANNEL_ICONS[channel.icon] || ExternalLink;
+}
 
 const INITIAL_FORM = {
   name: '',
   email: '',
   subject: '',
   message: '',
+  website: '', // Honeypot anti-spam field (must remain empty for human visitors)
 };
 
 export default function ContactSection() {
+  const { contact } = usePortfolio();
   const [formData, setFormData] = useState(INITIAL_FORM);
+  const [submitting, setSubmitting] = useState(false);
   const [statusMessage, setStatusMessage] = useState(null);
 
   const handleChange = (event) => {
@@ -29,7 +65,7 @@ export default function ContactSection() {
     }
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
 
     const trimmedName = formData.name.trim();
@@ -44,11 +80,43 @@ export default function ContactSection() {
       return;
     }
 
-    setStatusMessage({
-      type: 'info',
-      text: 'Thank you for your message! Backend message submission will be connected in the next development phase. You can also reach out directly via email.',
-    });
-    setFormData(INITIAL_FORM);
+    if (trimmedMessage.length < 10) {
+      setStatusMessage({
+        type: 'error',
+        text: 'Please enter a message of at least 10 characters.',
+      });
+      return;
+    }
+
+    setSubmitting(true);
+    setStatusMessage(null);
+
+    try {
+      const response = await submitContactMessageApi({
+        name: trimmedName,
+        email: trimmedEmail,
+        subject: formData.subject.trim(),
+        message: trimmedMessage,
+        website: formData.website,
+      });
+
+      setStatusMessage({
+        type: 'success',
+        text:
+          response?.message ||
+          'Thank you! Your message has been sent successfully.',
+      });
+      setFormData(INITIAL_FORM);
+    } catch (error) {
+      setStatusMessage({
+        type: 'error',
+        text:
+          error.message ||
+          'Unable to send your message right now. Please try again or reach out directly via email.',
+      });
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -62,18 +130,18 @@ export default function ContactSection() {
           {/* Column 1: Contact Intro */}
           <div className="lg:col-span-3">
             <SectionHeader
-              number={contactData.number}
-              eyebrow={contactData.eyebrow}
-              heading={contactData.heading}
-              description={contactData.description}
+              number={contact.number}
+              eyebrow={contact.eyebrow}
+              heading={contact.heading}
+              description={contact.description}
             />
           </div>
 
           {/* Column 2: Direct Channels */}
           <div className="lg:col-span-3 lg:pt-2">
             <ul className="space-y-5">
-              {contactData.channels.map((channel) => {
-                const IconComponent = CHANNEL_ICONS[channel.icon] || Mail;
+              {contact.channels.map((channel) => {
+                const IconComponent = resolveChannelIcon(channel);
                 return (
                   <li key={channel.id}>
                     <a
@@ -103,24 +171,40 @@ export default function ContactSection() {
           {/* Column 3: Contact Form UI */}
           <div className="lg:col-span-6">
             <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+              {/* Hidden honeypot field for spam bots */}
+              <div className="hidden" aria-hidden="true">
+                <label htmlFor="contact-website">Website</label>
+                <input
+                  id="contact-website"
+                  name="website"
+                  type="text"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={formData.website}
+                  onChange={handleChange}
+                />
+              </div>
+
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label
                     htmlFor="contact-name"
                     className="mb-1.5 block text-xs font-semibold text-primary"
                   >
-                    Your Name <span className="text-red-600 dark:text-red-400">*</span>
+                    Your Name{' '}
+                    <span className="text-red-600 dark:text-red-400">*</span>
                   </label>
                   <input
                     id="contact-name"
                     name="name"
                     type="text"
                     required
+                    disabled={submitting}
                     value={formData.name}
                     onChange={handleChange}
                     placeholder="Enter your name"
                     autoComplete="name"
-                    className="w-full rounded-lg border border-border bg-surface px-3.5 py-2.5 text-sm text-primary placeholder:text-secondary/70 transition-colors focus:border-accent focus:outline-none"
+                    className="w-full rounded-lg border border-border bg-surface px-3.5 py-2.5 text-sm text-primary placeholder:text-secondary/70 transition-colors focus:border-accent focus:outline-none disabled:opacity-60"
                   />
                 </div>
 
@@ -129,18 +213,20 @@ export default function ContactSection() {
                     htmlFor="contact-email"
                     className="mb-1.5 block text-xs font-semibold text-primary"
                   >
-                    Your Email <span className="text-red-600 dark:text-red-400">*</span>
+                    Your Email{' '}
+                    <span className="text-red-600 dark:text-red-400">*</span>
                   </label>
                   <input
                     id="contact-email"
                     name="email"
                     type="email"
                     required
+                    disabled={submitting}
                     value={formData.email}
                     onChange={handleChange}
                     placeholder="Enter your email"
                     autoComplete="email"
-                    className="w-full rounded-lg border border-border bg-surface px-3.5 py-2.5 text-sm text-primary placeholder:text-secondary/70 transition-colors focus:border-accent focus:outline-none"
+                    className="w-full rounded-lg border border-border bg-surface px-3.5 py-2.5 text-sm text-primary placeholder:text-secondary/70 transition-colors focus:border-accent focus:outline-none disabled:opacity-60"
                   />
                 </div>
               </div>
@@ -156,10 +242,11 @@ export default function ContactSection() {
                   id="contact-subject"
                   name="subject"
                   type="text"
+                  disabled={submitting}
                   value={formData.subject}
                   onChange={handleChange}
                   placeholder="What is this about?"
-                  className="w-full rounded-lg border border-border bg-surface px-3.5 py-2.5 text-sm text-primary placeholder:text-secondary/70 transition-colors focus:border-accent focus:outline-none"
+                  className="w-full rounded-lg border border-border bg-surface px-3.5 py-2.5 text-sm text-primary placeholder:text-secondary/70 transition-colors focus:border-accent focus:outline-none disabled:opacity-60"
                 />
               </div>
 
@@ -169,17 +256,19 @@ export default function ContactSection() {
                     htmlFor="contact-message"
                     className="mb-1.5 block text-xs font-semibold text-primary"
                   >
-                    Message <span className="text-red-600 dark:text-red-400">*</span>
+                    Message{' '}
+                    <span className="text-red-600 dark:text-red-400">*</span>
                   </label>
                   <textarea
                     id="contact-message"
                     name="message"
                     rows={3}
                     required
+                    disabled={submitting}
                     value={formData.message}
                     onChange={handleChange}
                     placeholder="Type your message here..."
-                    className="w-full resize-y rounded-lg border border-border bg-surface px-3.5 py-2.5 text-sm text-primary placeholder:text-secondary/70 transition-colors focus:border-accent focus:outline-none"
+                    className="w-full resize-y rounded-lg border border-border bg-surface px-3.5 py-2.5 text-sm text-primary placeholder:text-secondary/70 transition-colors focus:border-accent focus:outline-none disabled:opacity-60"
                   />
                 </div>
 
@@ -187,23 +276,26 @@ export default function ContactSection() {
                   type="submit"
                   variant="primary"
                   size="md"
-                  className="shrink-0 sm:mb-0.5"
+                  disabled={submitting}
+                  className="shrink-0 sm:mb-0.5 disabled:opacity-60"
                 >
-                  <span>Send Message</span>
+                  <span>{submitting ? 'Sending...' : 'Send Message'}</span>
                   <ArrowUpRight className="h-4 w-4" />
                 </Button>
               </div>
 
               {statusMessage && (
                 <div
-                  role="status"
+                  role={statusMessage.type === 'error' ? 'alert' : 'status'}
                   className={`flex items-start gap-2.5 rounded-lg border px-3.5 py-2.5 text-xs leading-relaxed ${
                     statusMessage.type === 'error'
                       ? 'border-red-400/50 bg-red-500/10 text-red-700 dark:text-red-300'
                       : 'border-accent/40 bg-accent-subtle text-primary'
                   }`}
                 >
-                  {statusMessage.type !== 'error' && (
+                  {statusMessage.type === 'error' ? (
+                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                  ) : (
                     <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
                   )}
                   <span>{statusMessage.text}</span>

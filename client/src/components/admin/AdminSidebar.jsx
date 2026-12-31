@@ -8,7 +8,7 @@ import {
   Wrench,
   X,
 } from 'lucide-react';
-import { profileData } from '../../data/portfolioData';
+import { usePortfolio } from '../../hooks/usePortfolio';
 
 export const ADMIN_NAV_ITEMS = [
   {
@@ -49,9 +49,10 @@ export const ADMIN_NAV_ITEMS = [
 ];
 
 export default function AdminSidebar({ isOpen, onClose }) {
+  const { profile } = usePortfolio();
+
   return (
     <>
-      {/* Mobile Backdrop */}
       {isOpen && (
         <div
           className="fixed inset-0 z-40 bg-black/50 lg:hidden"
@@ -69,7 +70,7 @@ export default function AdminSidebar({ isOpen, onClose }) {
         <div className="flex h-16 items-center justify-between border-b border-border px-6">
           <div className="flex items-center gap-2.5">
             <span className="font-heading text-xl font-bold tracking-tight text-primary">
-              {profileData.logoText}
+              {profile.logoText}
               <span className="text-accent">.</span>
             </span>
             <span className="rounded-md border border-border bg-background px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-secondary">

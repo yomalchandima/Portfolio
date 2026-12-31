@@ -1,5 +1,5 @@
 import { Code2, GraduationCap, Layers } from 'lucide-react';
-import { aboutData } from '../../data/portfolioData';
+import { usePortfolio } from '../../hooks/usePortfolio';
 import SectionHeader from '../common/SectionHeader';
 
 const HIGHLIGHT_ICONS = {
@@ -9,6 +9,8 @@ const HIGHLIGHT_ICONS = {
 };
 
 export default function AboutSection() {
+  const { about } = usePortfolio();
+
   return (
     <section
       id="about"
@@ -20,23 +22,23 @@ export default function AboutSection() {
           {/* Column 1: Biography */}
           <div className="lg:col-span-4">
             <SectionHeader
-              number={aboutData.number}
-              eyebrow={aboutData.eyebrow}
-              heading={aboutData.heading}
+              number={about.number}
+              eyebrow={about.eyebrow}
+              heading={about.heading}
             />
-            <p className="mt-5 text-sm sm:text-[15px] leading-relaxed text-secondary">
-              {aboutData.biography}
+            <p className="mt-5 whitespace-pre-line text-justify text-sm sm:text-[15px] leading-relaxed text-secondary">
+              {about.biography}
             </p>
           </div>
 
           {/* Column 2: Education, Focus, Interests */}
           <div className="lg:col-span-4">
             <div className="divide-y divide-border border-y border-border lg:border-y-0">
-              {aboutData.highlights.map((item, idx) => {
+              {about.highlights.map((item, idx) => {
                 const IconComponent = HIGHLIGHT_ICONS[item.icon] || Layers;
                 return (
                   <div
-                    key={item.id}
+                    key={item.id || idx}
                     className={`flex items-start gap-4 py-4 ${
                       idx === 0 ? 'lg:pt-1' : ''
                     }`}
@@ -71,50 +73,59 @@ export default function AboutSection() {
                 aria-hidden="true"
               />
               <h3 className="font-heading text-base font-bold text-primary">
-                {aboutData.timelineHeading}
+                {about.timelineHeading}
               </h3>
             </div>
 
-            <ol className="relative mt-6 ml-2 border-l border-border space-y-7">
-              {aboutData.timeline.map((entry) => (
-                <li key={entry.id} className="relative pl-6">
-                  {/* Timeline Node */}
-                  <span
-                    aria-hidden="true"
-                    className={`absolute -left-[5.5px] top-1.5 h-2.5 w-2.5 rounded-full ${
-                      entry.isHighlighted
-                        ? 'bg-accent ring-4 ring-background'
-                        : 'border-2 border-border-strong bg-background ring-4 ring-background'
-                    }`}
-                  />
+            {about.timeline.length === 0 ? (
+              <p className="mt-5 text-xs text-secondary">
+                Experience entries will appear here once added.
+              </p>
+            ) : (
+              <ol className="relative mt-6 ml-2 border-l border-border space-y-7">
+                {about.timeline.map((entry, idx) => (
+                  <li key={entry.id || idx} className="relative pl-6">
+                    <span
+                      aria-hidden="true"
+                      className={`absolute -left-[5.5px] top-1.5 h-2.5 w-2.5 rounded-full ${
+                        entry.isHighlighted
+                          ? 'bg-accent ring-4 ring-background'
+                          : 'border-2 border-border-strong bg-background ring-4 ring-background'
+                      }`}
+                    />
 
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h4 className="font-heading text-sm sm:text-[15px] font-bold text-primary">
-                      {entry.title}
-                    </h4>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h4 className="font-heading text-sm sm:text-[15px] font-bold text-primary">
+                        {entry.title}
+                      </h4>
 
-                    <div className="flex items-center gap-2 text-xs">
-                      <span
-                        className={`rounded-full px-2.5 py-0.5 font-medium ${
-                          entry.isHighlighted
-                            ? 'bg-accent-subtle text-accent-strong'
-                            : 'border border-border bg-surface text-secondary'
-                        }`}
-                      >
-                        {entry.badge}
-                      </span>
-                      <span className="font-medium text-secondary">
-                        {entry.period}
-                      </span>
+                      <div className="flex items-center gap-2 text-xs">
+                        {entry.badge && (
+                          <span
+                            className={`rounded-full px-2.5 py-0.5 font-medium ${
+                              entry.isHighlighted
+                                ? 'bg-accent-subtle text-accent-strong'
+                                : 'border border-border bg-surface text-secondary'
+                            }`}
+                          >
+                            {entry.badge}
+                          </span>
+                        )}
+                        {entry.period && (
+                          <span className="font-medium text-secondary">
+                            {entry.period}
+                          </span>
+                        )}
+                      </div>
                     </div>
-                  </div>
 
-                  <p className="mt-1.5 text-xs sm:text-[13px] leading-relaxed text-secondary">
-                    {entry.description}
-                  </p>
-                </li>
-              ))}
-            </ol>
+                    <p className="mt-1.5 whitespace-pre-line text-justify text-xs sm:text-[13px] leading-relaxed text-secondary">
+                      {entry.description}
+                    </p>
+                  </li>
+                ))}
+              </ol>
+            )}
           </div>
         </div>
       </div>
